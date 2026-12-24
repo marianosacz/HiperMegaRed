@@ -1,0 +1,189 @@
+<UserControl x:Class="HiperMegaRed.MonitorPage" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:HiperMegaRed">
+  <UserControl.Resources>
+    <Style x:Key="Legend" TargetType="StackPanel">
+      <Setter Property="Orientation" Value="Horizontal"/>
+      <Setter Property="Margin" Value="0,2,16,2"/>
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style x:Key="LegendText" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+      <Setter Property="Margin" Value="8,0,0,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="Panel" TargetType="Border" BasedOn="{StaticResource Card}">
+      <Setter Property="Padding" Value="16,12"/>
+    </Style>
+
+    <DataTemplate DataType="{x:Type l:DayRow}">
+      <TextBlock Style="{StaticResource Caption}" FontWeight="SemiBold" Margin="0,12,0,0" Text="{Binding Day}"/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type l:EventRow}">
+      <DockPanel Margin="0,8,0,0">
+        <TextBlock DockPanel.Dock="Left" Style="{StaticResource Body}" MinWidth="40" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Time}"/>
+        <Grid DockPanel.Dock="Left" Margin="8,2,8,0" VerticalAlignment="Top">
+          <l:Glyph x:Name="Glyph" Style="{StaticResource Icon}" Text="{Binding Glyph}" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+          <ContentControl x:Name="Sign" Style="{StaticResource Mark}" Content="{x:Static l:Level.Bad}" Visibility="Collapsed"/>
+        </Grid>
+        <StackPanel>
+          <TextBlock Style="{StaticResource Body}" TextWrapping="Wrap" Text="{Binding Text}"/>
+          <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{Binding Detail}"/>
+        </StackPanel>
+      </DockPanel>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Cut}" Value="True">
+          <Setter TargetName="Glyph" Property="Visibility" Value="Hidden"/>
+          <Setter TargetName="Sign" Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False">
+    <Grid x:Name="Root" Margin="32,20" MaxWidth="1200">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+
+      <StackPanel Margin="0,0,16,0">
+        <TextBlock x:Name="Headline" Style="{StaticResource Title}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.HeadingLevel="Level1"/>
+        <TextBlock x:Name="NowLine" Style="{StaticResource Body}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+      </StackPanel>
+
+      <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+        <Border Style="{StaticResource Options}">
+          <l:Choices x:Name="Ranges" AutomationProperties.Name="Período">
+            <RadioButton x:Name="Live" Style="{StaticResource Option}" GroupName="MonitorRange" Content="En vivo"/>
+            <RadioButton x:Name="Day" Style="{StaticResource Option}" GroupName="MonitorRange" Content="24 horas"/>
+            <RadioButton x:Name="Week" Style="{StaticResource Option}" GroupName="MonitorRange" Content="7 días"/>
+          </l:Choices>
+        </Border>
+        <Button x:Name="Copy" HorizontalAlignment="Right" Margin="0,8,0,0" Tag="&#xE8C8;" ContentTemplate="{StaticResource WithIcon}" Click="OnCopy"/>
+      </StackPanel>
+
+      <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,16,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="16"/>
+          <ColumnDefinition Width="272"/>
+        </Grid.ColumnDefinitions>
+
+        <Border x:Name="Empty" Style="{StaticResource Panel}" Visibility="Collapsed">
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16,48">
+            <l:Glyph Style="{StaticResource Icon}" FontSize="32" HorizontalAlignment="Center" Text="&#xE9D9;" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+            <TextBlock x:Name="EmptyText" Style="{StaticResource Body}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,12,0,0"/>
+          </StackPanel>
+        </Border>
+
+        <Grid x:Name="Charts">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="16"/>
+            <RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+
+          <Border Style="{StaticResource Panel}">
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="3*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="2*"/>
+              </Grid.RowDefinitions>
+              <WrapPanel>
+                <TextBlock Style="{StaticResource Strong}" Margin="0,0,24,0" Text="Cuánto internet se usa" AutomationProperties.HeadingLevel="Level2"/>
+                <StackPanel x:Name="HomeLegend" Style="{StaticResource Legend}" ToolTip="Incluye lo que los equipos de la casa se pasan entre sí.">
+                  <Rectangle Width="12" Height="12" RadiusX="2" RadiusY="2" Fill="{DynamicResource AccentFillColorDefaultBrush}"/>
+                  <TextBlock Style="{StaticResource LegendText}" Text="Toda la casa" AutomationProperties.HelpText="Incluye lo que los equipos de la casa se pasan entre sí."/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource Legend}">
+                  <Line X2="16" Y1="6" Y2="6" Height="12" StrokeThickness="2" StrokeDashArray="3,1.5" Stroke="{DynamicResource TextFillColorPrimaryBrush}"/>
+                  <TextBlock Style="{StaticResource LegendText}" Text="Esta compu"/>
+                </StackPanel>
+              </WrapPanel>
+              <TextBlock Grid.Row="1" Style="{StaticResource Caption}" Margin="0,4,0,0" Text="Bajada, en megas"/>
+              <l:Chart x:Name="DownChart" Grid.Row="2" MinHeight="96" Title="Bajada" Unit=" megas"/>
+              <TextBlock Grid.Row="3" Style="{StaticResource Caption}" Margin="0,4,0,0" Text="Subida, en megas"/>
+              <l:Chart x:Name="UpChart" Grid.Row="4" MinHeight="72" Title="Subida" Unit=" megas" Hours="True"/>
+            </Grid>
+          </Border>
+
+          <Border Grid.Row="2" Style="{StaticResource Panel}">
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="3*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="2*"/>
+              </Grid.RowDefinitions>
+              <WrapPanel>
+                <TextBlock Style="{StaticResource Strong}" Margin="0,0,24,0" Text="Demora y cortes" AutomationProperties.HeadingLevel="Level2"/>
+                <StackPanel Style="{StaticResource Legend}">
+                  <Rectangle Width="16" Height="2" Fill="{DynamicResource TextFillColorSecondaryBrush}"/>
+                  <TextBlock Style="{StaticResource LegendText}" Text="Demora"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource Legend}">
+                  <Rectangle Width="6" Height="12" Fill="{DynamicResource SystemFillColorCautionBrush}"/>
+                  <TextBlock Style="{StaticResource LegendText}" Text="Datos perdidos"/>
+                </StackPanel>
+                <StackPanel Style="{StaticResource Legend}">
+                  <l:Glyph Style="{StaticResource Icon}" FontSize="12" Text="&#xE711;" Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
+                  <TextBlock Style="{StaticResource LegendText}" Text="Corte"/>
+                </StackPanel>
+              </WrapPanel>
+              <TextBlock Grid.Row="1" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" Text="Demora, en milésimas de segundo (ms)"/>
+              <l:Chart x:Name="DelayChart" Grid.Row="2" MinHeight="96" Title="Demora" Unit=" ms" NameCuts="True"/>
+              <TextBlock Grid.Row="3" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" Text="Datos que se pierden, de cada 100"/>
+              <l:Chart x:Name="LossChart" Grid.Row="4" MinHeight="72" Title="Datos perdidos" Unit=" de cada 100" Hours="True"/>
+            </Grid>
+          </Border>
+        </Grid>
+
+        <DockPanel Grid.Column="2">
+          <Border DockPanel.Dock="Bottom" Style="{StaticResource Panel}" Margin="0,16,0,0">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Strong}" TextWrapping="Wrap" Text="Qué programas usan internet" AutomationProperties.HeadingLevel="Level2"/>
+              <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="En esta compu, últimas 24 horas"/>
+              <TextBlock x:Name="ProgramsNote" Style="{StaticResource Body}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+              <ItemsControl x:Name="ProgramList" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Margin="0,8,0,0">
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Body}" Margin="8,0,0,0" Text="{Binding Amount}"/>
+                        <TextBlock Style="{StaticResource Body}" TextTrimming="CharacterEllipsis" Text="{Binding Name}" ToolTip="{Binding Name}"/>
+                      </DockPanel>
+                      <ProgressBar Height="4" Margin="0,4,0,0" Focusable="False" Value="{Binding Percent, Mode=OneWay}" AutomationProperties.Name="{Binding Name, Mode=OneWay}"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+          <!-- La lista ocupa lo que dejan los gráficos y se desplaza adentro: no los estira. -->
+          <l:Fill MinHeight="220">
+          <Border Style="{StaticResource Panel}" Padding="16,12,8,12">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Top" Style="{StaticResource Strong}" TextWrapping="Wrap" Text="Cortes y mediciones" AutomationProperties.HeadingLevel="Level2"/>
+              <ScrollViewer VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Cortes y mediciones">
+                <StackPanel Margin="0,0,8,0">
+                  <TextBlock x:Name="EventsNote" Style="{StaticResource Body}" TextWrapping="Wrap" Margin="0,8,0,0" Text="No hay cortes ni mediciones anotados en los últimos 7 días."/>
+                  <ItemsControl x:Name="EventList" Focusable="False"/>
+                </StackPanel>
+              </ScrollViewer>
+            </DockPanel>
+          </Border>
+          </l:Fill>
+        </DockPanel>
+      </Grid>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

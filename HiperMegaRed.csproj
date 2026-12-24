@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <!-- MS: 2026-12-22: ThemeMode (Fluent) sigue marcado como experimental en .NET 11. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <Version>1.0.2</Version>
+    <Product>HiperMegaRed</Product>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <StartupObject>HiperMegaRed.Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- MS: 2026-12-22: WinForms solo aporta el icono de la bandeja; sus usings chocan con los de WPF. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <EmbeddedResource Include="Assets\*.ico" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Tests\modem\*.html" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

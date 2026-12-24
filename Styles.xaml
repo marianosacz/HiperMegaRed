@@ -1,0 +1,222 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:l="clr-namespace:HiperMegaRed">
+
+  <FontFamily x:Key="Icons">Segoe Fluent Icons</FontFamily>
+
+  <!-- ========== Texto ========== -->
+  <Style x:Key="Title" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="28"/>
+    <Setter Property="LineHeight" Value="36"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+  </Style>
+  <Style x:Key="Strong" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="LineHeight" Value="20"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+  </Style>
+  <Style x:Key="Body" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="LineHeight" Value="20"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+  </Style>
+  <Style x:Key="Caption" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="LineHeight" Value="16"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+  </Style>
+  <Style x:Key="Icon" TargetType="l:Glyph">
+    <Setter Property="FontFamily" Value="{StaticResource Icons}"/>
+    <Setter Property="FontSize" Value="16"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+  </Style>
+
+  <!-- ========== Signo de estado: <ContentControl Style="{StaticResource Mark}" Content="{Binding Level}"/>. Color + forma; la palabra va siempre al lado. ========== -->
+  <Style x:Key="Mark" TargetType="ContentControl">
+    <Setter Property="Width" Value="16"/>
+    <Setter Property="Height" Value="16"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContentControl">
+          <Viewbox>
+            <Grid Width="24" Height="24">
+              <Canvas x:Name="Good" Visibility="Collapsed">
+                <Ellipse Width="24" Height="24" Fill="{DynamicResource SystemFillColorSuccessBrush}"/>
+                <Path Data="M6.5,12.5 L10.5,16.5 L17.5,8.5" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stroke="{DynamicResource SolidBackgroundFillColorBaseBrush}"/>
+              </Canvas>
+              <Canvas x:Name="Fair" Visibility="Collapsed">
+                <Path Data="M12,2.5 L22.5,21.5 L1.5,21.5 Z" StrokeThickness="3" StrokeLineJoin="Round" Fill="{DynamicResource SystemFillColorCautionBrush}" Stroke="{DynamicResource SystemFillColorCautionBrush}"/>
+                <Path Data="M12,9 L12,14.5 M12,18.4 L12,18.5" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="{DynamicResource SolidBackgroundFillColorBaseBrush}"/>
+              </Canvas>
+              <Canvas x:Name="Bad" Visibility="Collapsed">
+                <Path Data="M7,0 L17,0 L24,7 L24,17 L17,24 L7,24 L0,17 L0,7 Z" Fill="{DynamicResource SystemFillColorCriticalBrush}"/>
+                <Path Data="M8,8 L16,16 M16,8 L8,16" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="{DynamicResource SolidBackgroundFillColorBaseBrush}"/>
+              </Canvas>
+              <Canvas x:Name="Unknown" Visibility="Collapsed">
+                <Ellipse Canvas.Left="1" Canvas.Top="1" Width="22" Height="22" StrokeThickness="2" Stroke="{DynamicResource TextFillColorSecondaryBrush}"/>
+                <Path Data="M7,12 L7.1,12 M12,12 L12.1,12 M17,12 L17.1,12" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="{DynamicResource TextFillColorSecondaryBrush}"/>
+              </Canvas>
+            </Grid>
+          </Viewbox>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Content" Value="{x:Static l:Level.Good}"><Setter TargetName="Good" Property="Visibility" Value="Visible"/></Trigger>
+            <Trigger Property="Content" Value="{x:Static l:Level.Fair}"><Setter TargetName="Fair" Property="Visibility" Value="Visible"/></Trigger>
+            <Trigger Property="Content" Value="{x:Static l:Level.Bad}"><Setter TargetName="Bad" Property="Visibility" Value="Visible"/></Trigger>
+            <Trigger Property="Content" Value="{x:Static l:Level.Unknown}"><Setter TargetName="Unknown" Property="Visibility" Value="Visible"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ========== Tarjeta ========== -->
+  <Style x:Key="Card" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="Padding" Value="16"/>
+  </Style>
+  <Style x:Key="Divider" TargetType="Rectangle">
+    <Setter Property="Height" Value="1"/>
+    <Setter Property="Fill" Value="{DynamicResource DividerStrokeColorDefaultBrush}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+  </Style>
+
+  <!-- Contenido de un botón con icono; baja de línea si el texto es largo: <Button Tag="&#xE72C;" Content="..." ContentTemplate="{StaticResource WithIcon}"/> -->
+  <DataTemplate x:Key="WithIcon">
+    <DockPanel>
+      <l:Glyph FontFamily="{StaticResource Icons}" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center"
+                 Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}"/>
+      <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+    </DockPanel>
+  </DataTemplate>
+
+  <!-- ========== Barra superior: las secciones son un TabControl con este aspecto ========== -->
+  <Style x:Key="SectionBar" TargetType="TabControl">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TabControl">
+          <DockPanel>
+            <Border DockPanel.Dock="Top" Height="48" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
+              <TabPanel IsItemsHost="True" Margin="20,0" HorizontalAlignment="Left" KeyboardNavigation.TabIndex="1"/>
+            </Border>
+            <!-- Con otro nombre, el lector de pantalla no encuentra nada de lo que hay en la sección. -->
+            <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
+          </DockPanel>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Section" TargetType="TabItem">
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TabItem">
+          <Grid Height="47" Background="Transparent">
+            <Border x:Name="Back" CornerRadius="4" Margin="0,6"/>
+            <StackPanel Orientation="Horizontal" Margin="12,0" VerticalAlignment="Center">
+              <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource Icons}" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}"/>
+              <Grid VerticalAlignment="Center">
+                <!-- Guarda el lugar de la negrita: si no, al elegir una sección se corren las de al lado. -->
+                <TextBlock Text="{TemplateBinding Header}" FontWeight="SemiBold" Visibility="Hidden"/>
+                <TextBlock x:Name="Label" Text="{TemplateBinding Header}" Foreground="{TemplateBinding Foreground}"/>
+              </Grid>
+            </StackPanel>
+            <Rectangle x:Name="Line" Height="3" RadiusX="1.5" RadiusY="1.5" Margin="12,0" VerticalAlignment="Bottom" Fill="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Hidden"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Back" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Line" Property="Visibility" Value="Visible"/>
+              <!-- En el texto y no en el TabItem: si no, la sección entera hereda la negrita. -->
+              <Setter TargetName="Label" Property="FontWeight" Value="SemiBold"/>
+              <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ========== Elegir una opción entre pocas: <Border Style="Options"><l:Choices> con RadioButton "Option" ========== -->
+  <Style x:Key="Options" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="4"/>
+    <Setter Property="Height" Value="32"/>
+    <Setter Property="HorizontalAlignment" Value="Right"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style x:Key="Option" TargetType="RadioButton">
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Grid MinWidth="48" Background="Transparent">
+            <Border x:Name="Back" CornerRadius="3" Margin="2"/>
+            <TextBlock Text="{TemplateBinding Content}" Margin="12,0" FontWeight="SemiBold" Visibility="Hidden"/>
+            <TextBlock x:Name="Label" Text="{TemplateBinding Content}" Margin="12,0" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" FontWeight="{TemplateBinding FontWeight}"/>
+            <Rectangle x:Name="Line" Width="16" Height="3" RadiusX="1.5" RadiusY="1.5" VerticalAlignment="Bottom" Fill="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Hidden"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Back" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Back" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
+              <Setter TargetName="Line" Property="Visibility" Value="Visible"/>
+              <Setter Property="FontWeight" Value="SemiBold"/>
+              <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+              <!-- Tab entra al grupo por esta. Sacar a las otras con IsTabStop las deja también sin flechas. -->
+              <Setter Property="TabIndex" Value="0"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ========== Interruptor: WPF no trae uno. Es un CheckBox con la palabra al lado. ========== -->
+  <Style x:Key="Switch" TargetType="CheckBox">
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="HorizontalAlignment" Value="Right"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <StackPanel Orientation="Horizontal" Height="32" Background="Transparent">
+            <TextBlock x:Name="Word" Text="Desactivado" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+            <Border x:Name="Rail" Width="40" Height="20" CornerRadius="10" BorderThickness="1" VerticalAlignment="Center"
+                    Background="{DynamicResource ControlFillColorDefaultBrush}" BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}">
+              <Ellipse x:Name="Knob" Width="12" Height="12" Margin="3,0" HorizontalAlignment="Left" Fill="{DynamicResource TextFillColorSecondaryBrush}"/>
+            </Border>
+          </StackPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Word" Property="Text" Value="Activado"/>
+              <Setter TargetName="Rail" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
+              <Setter TargetName="Rail" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
+              <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+              <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+</ResourceDictionary>
